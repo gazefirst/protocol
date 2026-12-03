@@ -9,6 +9,8 @@
     - [CalibrationResult](#GazeFirst-CalibrationResult)
     - [CalibrationStatus](#GazeFirst-CalibrationStatus)
     - [Configuration](#GazeFirst-Configuration)
+    - [DebugData](#GazeFirst-DebugData)
+    - [DebugDataRequest](#GazeFirst-DebugDataRequest)
     - [DeviceInformation](#GazeFirst-DeviceInformation)
     - [DeviceSettings](#GazeFirst-DeviceSettings)
     - [GazeData](#GazeFirst-GazeData)
@@ -68,6 +70,7 @@ List of points (their sequence number) that should be recalibrated / improved |
 | clientConfirmsPointCollection | [bool](#bool) |  | Client needs to confirm the collection for each point after recieving it with status show, sending its sequence number |
 | pointsToConfirm | [int32](#int32) | repeated | List of points (their sequence number) to confirm / to start collection |
 | pointTimeout | [int32](#int32) |  | Point timeout in ms for non multipoint calibrations (will move on after n ms). Set to 0 or leave empty when not used |
+| clientConfirmsCalibrationSave | [bool](#bool) |  | Client needs to confirm saving the new calibration by sending Control.SAVE |
 
 
 
@@ -106,6 +109,7 @@ CalibrationResult message
 | canImprove | [bool](#bool) |  | Signals if the calibration can be improved (if false do not send Control.Improve!) |
 | uid | [bytes](#bytes) |  | Unique ID of this calibration and its result - fixed to 16 bytes length |
 | timestamp | [int64](#int64) |  | Timestamp (unix time) of calibration |
+| clientNeedsToConfirmCalibrationSave | [bool](#bool) |  | Indicates if client needs to confirm saving the new calibration by sending Control.SAVE |
 
 
 
@@ -139,6 +143,41 @@ Configuration message
 | ----- | ---- | ----- | ----------- |
 | empty | [google.protobuf.Empty](#google-protobuf-Empty) |  | Empty message |
 | settings | [Settings](#GazeFirst-Settings) |  | Settings message |
+
+
+
+
+
+
+<a name="GazeFirst-DebugData"></a>
+
+### DebugData
+DebugData message
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| leftEye | [RawFrame](#GazeFirst-RawFrame) |  | Left eye raw frame |
+| rightEye | [RawFrame](#GazeFirst-RawFrame) |  | Right eye raw frame |
+| fullFrame | [RawFrame](#GazeFirst-RawFrame) |  | Full frame |
+
+
+
+
+
+
+<a name="GazeFirst-DebugDataRequest"></a>
+
+### DebugDataRequest
+Request debug data message
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| leftEye | [bool](#bool) |  | If true, left eye raw frame is streamed |
+| rightEye | [bool](#bool) |  | If true, right eye raw frame is streamed |
+| fullFrame | [bool](#bool) |  | If true, full frame is streamed |
+| ident | [string](#string) |  | Ident string to auth a request for full debug data |
 
 
 
@@ -456,6 +495,7 @@ Control enum
 | ---- | ------ | ----------- |
 | START | 0 | Signal that a calibration should start |
 | STOP | 1 | Signal that a calibration should stop |
+| SAVE | 2 | Save to given user |
 | IMPROVE | 3 | Improve given points (pointsToImprove) |
 | CONFIRM | 4 | Confirm last point (only valid when manualCalibration = true OR clientConfirmsPointCollection = true) |
 
@@ -546,6 +586,7 @@ Eyetracker service
 | ManageUserProfile | [UserProfileRequest](#GazeFirst-UserProfileRequest) | [UserProfileResponse](#GazeFirst-UserProfileResponse) | Manage user profiles. |
 | StreamUsers | [StreamUsersRequest](#GazeFirst-StreamUsersRequest) | [UserStreamResponse](#GazeFirst-UserStreamResponse) stream | Stream all user profiles and optionally keep the stream open for updates. |
 | GetLastCalibrationResult | [.google.protobuf.Empty](#google-protobuf-Empty) | [CalibrationResult](#GazeFirst-CalibrationResult) | Get the last calibration result |
+| SubscribeDebugData | [DebugDataRequest](#GazeFirst-DebugDataRequest) | [DebugData](#GazeFirst-DebugData) stream | Subscribe to debug data. Client should close stream when done. |
 
  
 

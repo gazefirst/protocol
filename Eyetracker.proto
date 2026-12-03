@@ -1,8 +1,8 @@
 /**
 * GazeFirst eye tracker service protocol
-* (c) 2023 - 2025 GazeFirst GmbH
+* (c) 2023 - 2026 GazeFirst GmbH
 * Author: Mathias Anhalt
-* Last updated: 19.05.2025
+* Last updated: 03.12.2026
 */
 
 syntax = "proto3";
@@ -22,6 +22,7 @@ service Eyetracker {
 	rpc ManageUserProfile(UserProfileRequest) returns (UserProfileResponse); // Manage user profiles.
 	rpc StreamUsers(StreamUsersRequest) returns (stream UserStreamResponse); // Stream all user profiles and optionally keep the stream open for updates.	
 	rpc GetLastCalibrationResult(google.protobuf.Empty) returns (CalibrationResult); //Get the last calibration result
+	rpc SubscribeDebugData (DebugDataRequest) returns (stream DebugData); // Subscribe to debug data. Client should close stream when done.
 }
 
 /**
@@ -50,6 +51,7 @@ message CalibrationResult {
 	bool canImprove = 5; // Signals if the calibration can be improved (if false do not send Control.Improve!)
 	bytes uid = 6; // Unique ID of this calibration and its result - fixed to 16 bytes length
 	int64 timestamp = 7; // Timestamp (unix time) of calibration
+	bool clientNeedsToConfirmCalibrationSave = 8; //Indicates if client needs to confirm saving the new calibration by sending Control.SAVE
 }
 
 /**
@@ -74,6 +76,7 @@ message CalibrationControl {
 	enum Control {
 		START = 0; //Signal that a calibration should start
 		STOP = 1; //Signal that a calibration should stop
+		SAVE = 2; // Save to given user
 		IMPROVE = 3; // Improve given points (pointsToImprove)
 		CONFIRM = 4; // Confirm last point (only valid when manualCalibration = true OR clientConfirmsPointCollection = true)
 	}
@@ -99,6 +102,7 @@ message CalibrationControl {
 	bool clientConfirmsPointCollection = 11; // Client needs to confirm the collection for each point after recieving it with status show, sending its sequence number
 	repeated int32 pointsToConfirm = 12; // List of points (their sequence number) to confirm / to start collection
 	int32 pointTimeout = 13; // Point timeout in ms for non multipoint calibrations (will move on after n ms). Set to 0 or leave empty when not used
+	bool clientConfirmsCalibrationSave = 14; // Client needs to confirm saving the new calibration by sending Control.SAVE
 }
 
 /**
@@ -281,4 +285,23 @@ message RawFrame {
 	int32 channels = 3; //Number of channels
 	bytes data = 4; // Data as bytes (size = width * height * channels)
 	int64 timestamp = 5; // Timestamp (internal device time) of frame capture
+}
+
+/**
+* Request debug data message
+*/
+message DebugDataRequest {
+	bool leftEye = 1; // If true, left eye raw frame is streamed
+	bool rightEye = 2; // If true, right eye raw frame is streamed
+	bool fullFrame = 3; // If true, full frame is streamed
+	string ident = 4; // Ident string to auth a request for full debug data
+}
+
+/**
+* DebugData message
+*/
+message DebugData {
+	RawFrame leftEye = 1; // Left eye raw frame
+	RawFrame rightEye = 2; // Right eye raw frame
+	RawFrame fullFrame = 3; // Full frame
 }
